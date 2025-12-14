@@ -8,3 +8,5 @@ az feature register --namespace Microsoft.ContainerService --name DisableSSHPrev
 az feature register --namespace Microsoft.ContainerService --name AutomaticSKUPreview
 az provider register --namespace Microsoft.ContainerService
 echo "Registered required Azure features for AKS Automatic SKU."
+
+sudo az aks install-cli
