@@ -1,3 +1,3 @@
 locals {
-  random_name = "${random_pet.example.id}${random_integer.example.result}"
+  random_name = "demo-tf-${random_integer.example.result}"
 }

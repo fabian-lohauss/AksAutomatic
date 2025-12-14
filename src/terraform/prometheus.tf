@@ -1,7 +1,7 @@
 resource "azurerm_monitor_workspace" "example" {
   resource_group_name = azurerm_resource_group.example.name
   location            = azurerm_resource_group.example.location
-  name                = "prom-${local.random_name}"
+  name                = "${local.random_name}-pro"
 }
 
 resource "azurerm_monitor_data_collection_endpoint" "msprom" {
@@ -270,5 +270,5 @@ resource "azurerm_monitor_data_collection_rule" "msci" {
 resource "azurerm_monitor_data_collection_rule_association" "msci" {
   target_resource_id      = azapi_resource.aks.id
   data_collection_rule_id = azurerm_monitor_data_collection_rule.msci.id
-  name                    = "msci-${azapi_resource.aks.name}"
+  name                    = "${azapi_resource.aks.name}-msci"
 }

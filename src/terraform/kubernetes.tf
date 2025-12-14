@@ -2,7 +2,7 @@ resource "azapi_resource" "aks" {
   type                      = "Microsoft.ContainerService/managedClusters@2024-03-02-preview"
   parent_id                 = azurerm_resource_group.example.id
   location                  = azurerm_resource_group.example.location
-  name                      = "aks-${local.random_name}"
+  name                      = "${local.random_name}-aks"
   schema_validation_enabled = false
 
   body = jsonencode({
@@ -14,7 +14,7 @@ resource "azapi_resource" "aks" {
         {
           name   = "systempool"
           count  = 3
-          vmSize = "Standard_D8ds_v5"
+          vmSize = "Standard_D2ds_v5"
           osType = "Linux"
           mode   = "System"
         }

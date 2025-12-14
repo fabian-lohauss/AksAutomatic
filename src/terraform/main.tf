@@ -54,5 +54,5 @@ data "azuread_user" "current" {
 
 resource "azurerm_resource_group" "example" {
   location = var.location
-  name     = "rg-${local.random_name}"
+  name     = "${local.random_name}-rg"
 }
