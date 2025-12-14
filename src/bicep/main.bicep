@@ -6,7 +6,7 @@ param location string = resourceGroup().location
 @secure()
 param userObjectId string
 
-resource logWorkspace 'Microsoft.OperationalInsights/workspaces@2025-02-01' = {
+resource logWorkspace 'Microsoft.OperationalInsights/workspaces@2025-07-01' = {
   name: 'logs-${name}'
   location: location
   identity: {
@@ -24,7 +24,7 @@ resource metricsWorkspace 'Microsoft.Monitor/accounts@2025-05-03-preview' = {
   location: location
 }
 
-resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-07-01' = {
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
   name: 'aks-${name}'
   location: location
   sku: {
@@ -73,7 +73,7 @@ resource clusterAdminRoleAssignment 'Microsoft.Authorization/roleAssignments@202
   }
 }
 
-resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2023-03-11' = {
+resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2024-03-11' = {
   name: 'MSProm-${location}-${aksCluster.name}'
   location: location
   kind: 'Linux'
@@ -82,7 +82,7 @@ resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2023
   }
 }
 
-resource dataCollectionRuleAssociationEndpoint 'Microsoft.Insights/dataCollectionRuleAssociations@2022-06-01' = {
+resource dataCollectionRuleAssociationEndpoint 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = {
   name: 'configurationAccessEndpoint'
   scope: aksCluster
   properties: {
@@ -90,7 +90,7 @@ resource dataCollectionRuleAssociationEndpoint 'Microsoft.Insights/dataCollectio
   }
 }
 
-resource dataCollectionRuleMSCI 'Microsoft.Insights/dataCollectionRules@2023-03-11' = {
+resource dataCollectionRuleMSCI 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
   name: 'MSCI-${location}-${aksCluster.name}'
   location: location
   kind: 'Linux'
@@ -141,7 +141,7 @@ resource dataCollectionRuleMSCI 'Microsoft.Insights/dataCollectionRules@2023-03-
   }
 }
 
-resource dataCollectionRuleAssociationMSCI 'Microsoft.Insights/dataCollectionRuleAssociations@2023-03-11' = {
+resource dataCollectionRuleAssociationMSCI 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = {
   name: 'MSCI-${location}-${aksCluster.name}'
   scope: aksCluster
   properties: {
@@ -149,7 +149,7 @@ resource dataCollectionRuleAssociationMSCI 'Microsoft.Insights/dataCollectionRul
   }
 }
 
-resource dataCollectionRuleMSProm 'Microsoft.Insights/dataCollectionRules@2023-03-11' = {
+resource dataCollectionRuleMSProm 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
   name: 'MSProm-${location}-${aksCluster.name}'
   location: location
   kind: 'Linux'
@@ -186,7 +186,7 @@ resource dataCollectionRuleMSProm 'Microsoft.Insights/dataCollectionRules@2023-0
   }
 }
 
-resource dataCollectionRuleAssociationMSProm 'Microsoft.Insights/dataCollectionRuleAssociations@2023-03-11' = {
+resource dataCollectionRuleAssociationMSProm 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = {
   name: 'MSProm-${location}-${aksCluster.name}'
   scope: aksCluster
   properties: {
