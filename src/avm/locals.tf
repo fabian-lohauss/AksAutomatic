@@ -1,3 +1,3 @@
 locals {
-  random_name = "avmdemo${random_integer.example.result}"
+  random_name = "demo-avm-${random_integer.example.result}"
 }
