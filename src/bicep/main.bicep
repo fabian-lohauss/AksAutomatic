@@ -1,5 +1,5 @@
 @description('The basename of the resource.')
-param name string
+param baseName string
 @description('The location of the resource.')
 param location string = resourceGroup().location
 @description('The user object id for the cluster admin.')
@@ -7,7 +7,7 @@ param location string = resourceGroup().location
 param userObjectId string
 
 resource logWorkspace 'Microsoft.OperationalInsights/workspaces@2025-07-01' = {
-  name: 'logs-${name}'
+  name: 'logs-${baseName}'
   location: location
   identity: {
     type: 'SystemAssigned'
@@ -20,12 +20,12 @@ resource logWorkspace 'Microsoft.OperationalInsights/workspaces@2025-07-01' = {
 }
 
 resource metricsWorkspace 'Microsoft.Monitor/accounts@2025-05-03-preview' = {
-  name: 'metrics-${name}'
+  name: 'metrics-${baseName}'
   location: location
 }
 
 resource aksCluster 'Microsoft.ContainerService/managedClusters@2025-09-01' = {
-  name: 'aks-${name}'
+  name: 'aks-${baseName}'
   location: location
   sku: {
     name: 'Automatic'
