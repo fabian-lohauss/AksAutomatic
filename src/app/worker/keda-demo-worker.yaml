@@ -41,7 +41,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
 
-      # Required by your policy to avoid same-node concentration at 3+ replicas
+      # Required to avoid same-node concentration at 3+ replicas
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -56,7 +56,7 @@ spec:
       containers:
         - name: demo-worker
           image: busybox:1.37.0
-          command: ["sh","-c","echo demo-worker started; sleep 360000"]
+          command: ["sh","-c","echo demo-worker started; sleep 10"]
 
           readinessProbe:
             exec:
