@@ -92,24 +92,64 @@ spec:
               memory: 64Mi
 ---
 apiVersion: keda.sh/v1alpha1
-kind: ScaledObject
+kind: ScaledJob
 metadata:
-  name: demo-worker-rabbitmq-scaledobject
+  name: orders-mover
   namespace: aks-store-demo
 spec:
-  scaleTargetRef:
-    name: demo-worker
   pollingInterval: 5
-  cooldownPeriod: 60
-  minReplicaCount: 0
   maxReplicaCount: 10
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+
+  jobTargetRef:
+    parallelism: 1
+    completions: 1
+    backoffLimit: 3
+    template:
+      spec:
+        restartPolicy: Never
+        ttlSecondsAfterFinished: 300
+
+        nodeSelector:
+          kubernetes.io/os: linux
+
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
+
+        containers:
+          - name: orders-mover
+            image: <YOUR_REGISTRY>/orders-mover:1.0.0
+            imagePullPolicy: IfNotPresent
+
+            envFrom:
+              - secretRef:
+                  name: orders-mover-secrets
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsNonRoot: true
+              runAsUser: 1000
+              capabilities:
+                drop: ["ALL"]
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                cpu: 200m
+                memory: 256Mi
+
   triggers:
     - type: rabbitmq
       metadata:
         protocol: http
         queueName: orders
         mode: QueueLength
-        value: "1"          # 1 msg ~= 1 replica
+        value: "1"
         activationValue: "0"
       authenticationRef:
         name: keda-trigger-auth-rabbitmq
+
