@@ -13,5 +13,5 @@ GRAFANA_ID=$(az grafana create -n "${BASE_NAME}-gra" -g $RESOURCE_GROUP_NAME --q
 az aks create -n $CLUSTER_NAME -g $RESOURCE_GROUP_NAME \
   --sku automatic \
   --azure-monitor-workspace-resource-id $MONITOR_ID \
-  --workspace-resource-id $LOGS_ID \
-  --grafana-resource-id $GRAFANA_ID
+  --workspace-resource-id $LOGS_ID # \
+  # --grafana-resource-id $GRAFANA_ID
