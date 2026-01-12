@@ -1,5 +1,5 @@
-RESOURCE_GROUP_NAME="demo-rg"
-CLUSTER_NAME="demo-aks"
+$RESOURCE_GROUP_NAME="demo-climon-13023-rg"
+$CLUSTER_NAME="demo-climon-13023-aks"
 
 az aks get-credentials --resource-group ${RESOURCE_GROUP_NAME} --name ${CLUSTER_NAME}
 
