@@ -1,0 +1,115 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: keda-rabbitmq-secret
+  namespace: aks-store-demo
+type: Opaque
+data:
+  # http://username:password@rabbitmq.aks-store-demo:15672/
+  host: aHR0cDovL3VzZXJuYW1lOnBhc3N3b3JkQHJhYmJpdG1xLmFrcy1zdG9yZS1kZW1vOjE1NjcyLw==
+  vhostName: Lw==
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: keda-trigger-auth-rabbitmq
+  namespace: aks-store-demo
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: keda-rabbitmq-secret
+      key: host
+    - parameter: vhostName
+      name: keda-rabbitmq-secret
+      key: vhostName
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-worker
+  namespace: aks-store-demo
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: demo-worker
+  template:
+    metadata:
+      labels:
+        app: demo-worker
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+
+      # Required to avoid same-node concentration at 3+ replicas
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: demo-worker
+
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: demo-worker
+          image: busybox:1.37.0
+          command: ["sh","-c","echo demo-worker started; sleep 60"]
+
+          readinessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/ready"]
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/ready"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+
+          lifecycle:
+            postStart:
+              exec:
+                command: ["sh","-c","touch /tmp/ready"]
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop: ["ALL"]
+
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: demo-worker-rabbitmq-scaledobject
+  namespace: aks-store-demo
+spec:
+  scaleTargetRef:
+    name: demo-worker
+  pollingInterval: 5
+  cooldownPeriod: 60
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http
+        queueName: orders
+        mode: QueueLength
+        value: "1"          # 1 msg ~= 1 replica
+        activationValue: "0"
+      authenticationRef:
+        name: keda-trigger-auth-rabbitmq

@@ -1,63 +1,54 @@
-apiVersion: v1
-kind: Secret
-metadata:
-  name: keda-rabbitmq-secret
-  namespace: aks-store-demo
-type: Opaque
-data:
-  # http://username:password@rabbitmq.aks-store-demo:15672/
-  host: aHR0cDovL3VzZXJuYW1lOnBhc3N3b3JkQHJhYmJpdG1xLmFrcy1zdG9yZS1kZW1vOjE1NjcyLw==
-  vhostName: Lw==
----
-apiVersion: keda.sh/v1alpha1
-kind: TriggerAuthentication
-metadata:
-  name: keda-trigger-auth-rabbitmq
-  namespace: aks-store-demo
-spec:
-  secretTargetRef:
-    - parameter: host
-      name: keda-rabbitmq-secret
-      key: host
-    - parameter: vhostName
-      name: keda-rabbitmq-secret
-      key: vhostName
----
+# demo-worker-scaledjob.yaml
 apiVersion: keda.sh/v1alpha1
 kind: ScaledJob
 metadata:
-  name: orders-mover
+  name: demo-worker-rabbitmq-scaledjob
   namespace: aks-store-demo
 spec:
   pollingInterval: 5
+  cooldownPeriod: 60
+
+  minReplicaCount: 0
   maxReplicaCount: 10
-  successfulJobsHistoryLimit: 5
+
+  successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5
 
   jobTargetRef:
-    parallelism: 1
-    completions: 1
-    backoffLimit: 3
     template:
+      metadata:
+        labels:
+          app: demo-worker
       spec:
-        restartPolicy: Never
-        ttlSecondsAfterFinished: 300
-
         nodeSelector:
           kubernetes.io/os: linux
+
+        # Optional: spread jobs a bit when scaling out
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app: demo-worker
 
         securityContext:
           seccompProfile:
             type: RuntimeDefault
 
+        restartPolicy: Never
+
         containers:
-          - name: orders-mover
-            image: <YOUR_REGISTRY>/orders-mover:1.0.0
+          - name: demo-worker
+            image: yourregistry/demo-worker:0.1.0 # <-- change this
             imagePullPolicy: IfNotPresent
 
+            # Reuse the same connection settings you already have for order-service
             envFrom:
+              - configMapRef:
+                  name: order-service-configs
               - secretRef:
-                  name: orders-mover-secrets
+                  name: order-service-secrets
 
             securityContext:
               allowPrivilegeEscalation: false
@@ -65,14 +56,19 @@ spec:
               runAsUser: 1000
               capabilities:
                 drop: ["ALL"]
+              seccompProfile:
+                type: RuntimeDefault
 
             resources:
               requests:
-                cpu: 10m
+                cpu: 5m
                 memory: 64Mi
               limits:
-                cpu: 200m
+                cpu: 100m
                 memory: 256Mi
+
+        # Auto-cleanup finished Jobs (requires ttl controller enabled on the cluster)
+        ttlSecondsAfterFinished: 300
 
   triggers:
     - type: rabbitmq
@@ -80,8 +76,7 @@ spec:
         protocol: http
         queueName: orders
         mode: QueueLength
-        value: "1"
+        value: "1"          # 1 msg ~= 1 job
         activationValue: "0"
       authenticationRef:
         name: keda-trigger-auth-rabbitmq
-
