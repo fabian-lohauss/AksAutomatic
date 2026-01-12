@@ -1,11 +1,12 @@
 $ErrorActionPreference = "Stop"
-
-$RESOURCE_GROUP_NAME = "demo-climon-13023-rg"
-$CLUSTER_NAME = "demo-climon-13023-aks"
+$Instance="bicep-19360"
+$RESOURCE_GROUP_NAME = "demo-$Instance-rg"
+$CLUSTER_NAME = "demo-$Instance-aks"
 $NAMESPACE = "aks-store-demo"
 $MANIFEST_URL = "https://raw.githubusercontent.com/Azure-Samples/aks-store-demo/main/aks-store-ingress-quickstart.yaml"
 $INGRESS_NAME = "store-front"
 
+Write-Host "Getting AKS credentials for cluster '$CLUSTER_NAME' in resource group '$RESOURCE_GROUP_NAME'..."
 az aks get-credentials --resource-group $RESOURCE_GROUP_NAME --name $CLUSTER_NAME --overwrite-existing | Out-Null
 
 kubectl get namespace $NAMESPACE *> $null
