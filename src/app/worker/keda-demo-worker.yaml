@@ -23,93 +23,68 @@ spec:
       name: keda-rabbitmq-secret
       key: vhostName
 ---
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: demo-worker
-  namespace: aks-store-demo
-spec:
-  replicas: 0
-  selector:
-    matchLabels:
-      app: demo-worker
-  template:
-    metadata:
-      labels:
-        app: demo-worker
-    spec:
-      nodeSelector:
-        kubernetes.io/os: linux
-
-      # Required to avoid same-node concentration at 3+ replicas
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-          labelSelector:
-            matchLabels:
-              app: demo-worker
-
-      securityContext:
-        seccompProfile:
-          type: RuntimeDefault
-      containers:
-        - name: demo-worker
-          image: busybox:1.37.0
-          command: ["sh","-c","echo demo-worker started; sleep 10"]
-
-          readinessProbe:
-            exec:
-              command: ["sh","-c","test -f /tmp/ready"]
-            initialDelaySeconds: 2
-            periodSeconds: 5
-            failureThreshold: 3
-          livenessProbe:
-            exec:
-              command: ["sh","-c","test -f /tmp/ready"]
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            failureThreshold: 3
-
-          lifecycle:
-            postStart:
-              exec:
-                command: ["sh","-c","touch /tmp/ready"]
-
-          securityContext:
-            allowPrivilegeEscalation: false
-            runAsNonRoot: true
-            runAsUser: 1000
-            capabilities:
-              drop: ["ALL"]
-
-          resources:
-            requests:
-              cpu: 5m
-              memory: 16Mi
-            limits:
-              cpu: 50m
-              memory: 64Mi
----
 apiVersion: keda.sh/v1alpha1
-kind: ScaledObject
+kind: ScaledJob
 metadata:
-  name: demo-worker-rabbitmq-scaledobject
+  name: demo-worker-rabbitmq-scaledjob
   namespace: aks-store-demo
 spec:
-  scaleTargetRef:
-    name: demo-worker
   pollingInterval: 5
-  cooldownPeriod: 60
-  minReplicaCount: 0
   maxReplicaCount: 10
+
+  # How the created Jobs should look
+  jobTargetRef:
+    parallelism: 1
+    completions: 1
+    backoffLimit: 0
+    template:
+      metadata:
+        labels:
+          app: demo-worker
+      spec:
+        restartPolicy: Never
+        nodeSelector:
+          kubernetes.io/os: linux
+
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app: demo-worker
+
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
+
+        containers:
+          - name: demo-worker
+            image: busybox:1.37.0
+            command: ["sh","-c","echo demo-worker started; sleep 10; echo demo-worker done"]
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsNonRoot: true
+              runAsUser: 1000
+              capabilities:
+                drop: ["ALL"]
+
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                cpu: 50m
+                memory: 64Mi
+
   triggers:
     - type: rabbitmq
       metadata:
         protocol: http
         queueName: orders
         mode: QueueLength
-        value: "1"          # 1 msg ~= 1 replica
+        value: "1"
         activationValue: "0"
       authenticationRef:
         name: keda-trigger-auth-rabbitmq
