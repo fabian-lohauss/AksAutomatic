@@ -1,4 +1,6 @@
 az extension add --name aks-preview
+az extension add --name amg
+az config set extension.dynamic_install_allow_preview=true
 
 az feature register --namespace Microsoft.ContainerService --name EnableAPIServerVnetIntegrationPreview
 az feature register --namespace Microsoft.ContainerService --name NRGLockdownPreview
