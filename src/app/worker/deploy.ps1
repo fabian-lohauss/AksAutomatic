@@ -1,5 +1,6 @@
-$RESOURCE_GROUP_NAME="demo-climon-13023-rg"
-$CLUSTER_NAME="demo-climon-13023-aks"
+$Instance="bicep-19360"
+$RESOURCE_GROUP_NAME="demo-$Instance-rg"
+$CLUSTER_NAME="demo-$Instance-aks"
 
 az aks get-credentials --resource-group $RESOURCE_GROUP_NAME --name $CLUSTER_NAME --overwrite-existing | Out-Null
 
