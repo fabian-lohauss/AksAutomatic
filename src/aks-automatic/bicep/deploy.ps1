@@ -4,8 +4,20 @@ param (
     [string]$bicepFilePath = "./main.bicep"
 )
 
-$BaseName = "demo-bicep-$((Get-Random -Minimum 1000 -Maximum 9999))"
+$Random = if ($null -eq $Random) { Get-Random -Minimum 10000 -Maximum 99999 }
+$BaseName = "demo-bicep-$Random"
 $resourceGroupName = "$BaseName-rg"
+
+# Ensure we're logged in
+$ctx = Get-AzContext
+if (-not $ctx) {
+    throw "No Azure context found. Run Connect-AzAccount first."
+}
+
+# Get current signed-in user's objectId (Entra ID)
+$user = Get-AzADUser -SignedIn
+$userObjectId = $user.Id
+Write-Host ("Using userObjectId: {0} ({1})" -f $userObjectId, $user.UserPrincipalName)
 
 $rg = Get-AzResourceGroup -Name $resourceGroupName -ErrorAction SilentlyContinue
 if (-not $rg) {
@@ -16,5 +28,10 @@ if (-not $rg) {
 }
 
 Write-Host "Deploying Bicep file '$bicepFilePath' to resource group '$resourceGroupName'..."
-New-AzResourceGroupDeployment -ResourceGroupName $resourceGroupName -TemplateFile $bicepFilePath -BaseName $BaseName -Verbose
+New-AzResourceGroupDeployment `
+    -ResourceGroupName $resourceGroupName `
+    -TemplateFile $bicepFilePath `
+    -baseName $BaseName `
+    -userObjectId $userObjectId `
+    -Verbose
 Write-Host "Deployment completed."
