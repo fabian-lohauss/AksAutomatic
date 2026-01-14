@@ -14,7 +14,7 @@ resource "azapi_resource" "aks" {
         {
           name   = "systempool"
           count  = 3
-          vmSize = "Standard_D2ds_v5"
+          vmSize = "Standard_D4alds_v6"
           osType = "Linux"
           mode   = "System"
         }

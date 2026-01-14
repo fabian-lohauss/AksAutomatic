@@ -2,7 +2,7 @@ resource "azurerm_dashboard_grafana" "example" {
   resource_group_name = azurerm_resource_group.example.name
   location            = azurerm_resource_group.example.location
   name                = "${local.random_name}-gra"
-  grafana_major_version = "9"
+  grafana_major_version = "11"
 
   identity {
     type = "SystemAssigned"
