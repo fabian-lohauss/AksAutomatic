@@ -12,6 +12,7 @@ az group create -n $RESOURCE_GROUP_NAME -l $LOCATION
 # * AKS Automatic clusters in a custom virtual network (VNet) with managed system node pools aren't supported.
 
 az aks create --resource-group $RESOURCE_GROUP_NAME --name $CLUSTER_NAME \
+  --generate-ssh-keys \
   --sku automatic \
   --enable-hosted-system \
   --location $LOCATION

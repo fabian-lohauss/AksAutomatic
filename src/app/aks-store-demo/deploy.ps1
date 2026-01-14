@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$Instance="bicep-19360"
+$Instance="tf-30"
 $RESOURCE_GROUP_NAME = "demo-$Instance-rg"
 $CLUSTER_NAME = "demo-$Instance-aks"
 $NAMESPACE = "aks-store-demo"

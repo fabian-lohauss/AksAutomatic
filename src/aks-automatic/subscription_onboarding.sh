@@ -9,6 +9,7 @@ az feature register --namespace Microsoft.ContainerService --name SafeguardsPrev
 az feature register --namespace Microsoft.ContainerService --name NodeAutoProvisioningPreview
 az feature register --namespace Microsoft.ContainerService --name DisableSSHPreview
 az feature register --namespace Microsoft.ContainerService --name AutomaticSKUPreview
+az feature register --namespace Microsoft.ContainerService --name AKS-AutomaticHostedSystemProfilePreview 
 az provider register --namespace Microsoft.ContainerService
 echo "Registered required Azure features for AKS Automatic SKU."
 
